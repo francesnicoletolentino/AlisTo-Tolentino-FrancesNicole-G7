@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,16 +10,28 @@
     <h1>Administrator Dashboard</h1>
 
     <p>Welcome, {{ request.user.username }}!</p>
-
     <p>You are logged in as an Administrator.</p>
 
     <h3>AlisTo Administration</h3>
 
     <ul>
-        <li>Monitor student SOS alerts</li>
-        <li>Manage student records</li>
-        <li>Review emergency alert history</li>
-        <li>Generate system reports</li>
+        <li>
+            <a href="{% url 'admin_alerts' %}">
+                Monitor and Manage Student SOS Alerts
+            </a>
+        </li>
+
+        <li>
+            Manage Student Records
+        </li>
+
+        <li>
+            Review Emergency Alert History
+        </li>
+
+        <li>
+            Generate System Reports
+        </li>
     </ul>
 
     <form method="POST" action="{% url 'logout' %}">

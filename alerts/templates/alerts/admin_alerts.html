@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage SOS Alerts | AlisTo</title>
+</head>
+<body>
+
+    <h1>SOS Alert Monitoring</h1>
+
+    <p>View and manage all student SOS alerts.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if alerts %}
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>Alert ID</th>
+                    <th>Student</th>
+                    <th>Description</th>
+                    <th>Location</th>
+                    <th>Current Status</th>
+                    <th>Date Created</th>
+                    <th>Update Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for alert in alerts %}
+                    <tr>
+                        <td>{{ alert.id }}</td>
+                        <td>{{ alert.created_by.username }}</td>
+                        <td>{{ alert.description }}</td>
+                        <td>{{ alert.location|default:"Not provided" }}</td>
+                        <td>{{ alert.get_status_display }}</td>
+                        <td>{{ alert.created_at|date:"M d, Y H:i" }}</td>
+
+                        <td>
+                            <form method="POST"
+                                action="{% url 'update_alert_status' alert.id %}">
+
+                                {% csrf_token %}
+
+                                <select name="status" required>
+                                    {% for value, label in alert.Status.choices %}
+                                        <option value="{{ value }}"
+                                            {% if alert.status == value %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+
+                                <button type="submit">
+                                    Update
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No SOS alerts have been submitted yet.</p>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'account_home' %}">Back to Dashboard</a>
+    </p>
+
+</body>
+</html>
