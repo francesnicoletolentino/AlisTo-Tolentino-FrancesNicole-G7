@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create SOS Alert | AlisTo</title>
+</head>
+<body>
+
+    <h1>Create SOS Alert</h1>
+
+    <p>Submit an alert to notify the system about your emergency.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Submit SOS Alert</button>
+    </form>
+
+    <p>
+        <a href="{% url 'my_alerts' %}">View My Alerts</a>
+    </p>
+
+    <p>
+        <a href="{% url 'account_home' %}">Back to Dashboard</a>
+    </p>
+
+</body>
+</html>
