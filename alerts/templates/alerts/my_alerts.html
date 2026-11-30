@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My SOS Alerts | AlisTo</title>
+</head>
+<body>
+
+    <h1>My SOS Alerts</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <p>
+        <a href="{% url 'create_alert' %}">Create New SOS Alert</a>
+    </p>
+
+    {% if alerts %}
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>Alert ID</th>
+                    <th>Description</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Date Created</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for alert in alerts %}
+                    <tr>
+                        <td>{{ alert.id }}</td>
+                        <td>{{ alert.description }}</td>
+                        <td>{{ alert.location|default:"Not provided" }}</td>
+                        <td>{{ alert.get_status_display }}</td>
+                        <td>{{ alert.created_at|date:"M d, Y H:i" }}</td>
+
+                        <td>
+                            {% if alert.status == 'PENDING' %}
+                                <form method="POST"
+                                    action="{% url 'cancel_alert' alert.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit">
+                                        Cancel Alert
+                                    </button>
+                                </form>
+                            {% else %}
+                                No action available
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>You have not submitted any SOS alerts yet.</p>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'account_home' %}">Back to Dashboard</a>
+    </p>
+
+</body>
+</html>
