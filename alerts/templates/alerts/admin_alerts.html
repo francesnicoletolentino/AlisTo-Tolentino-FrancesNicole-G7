@@ -1,76 +1,102 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Manage SOS Alerts | AlisTo</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <h1>SOS Alert Monitoring</h1>
+{% block title %}SOS Alert Monitoring | AlisTo{% endblock %}
 
-    <p>View and manage all student SOS alerts.</p>
+{% block content %}
+<div class="dashboard-layout">
 
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
+    <aside class="sidebar">
+        <p class="sidebar-title">Administration</p>
 
-    {% if alerts %}
-        <table border="1" cellpadding="8">
-            <thead>
-                <tr>
-                    <th>Alert ID</th>
-                    <th>Student</th>
-                    <th>Description</th>
-                    <th>Location</th>
-                    <th>Current Status</th>
-                    <th>Date Created</th>
-                    <th>Update Status</th>
-                </tr>
-            </thead>
+        <a href="{% url 'account_home' %}">Dashboard</a>
+        <a href="{% url 'admin_alerts' %}" class="active">SOS Alert Monitoring</a>
 
-            <tbody>
-                {% for alert in alerts %}
-                    <tr>
-                        <td>{{ alert.id }}</td>
-                        <td>{{ alert.created_by.username }}</td>
-                        <td>{{ alert.description }}</td>
-                        <td>{{ alert.location|default:"Not provided" }}</td>
-                        <td>{{ alert.get_status_display }}</td>
-                        <td>{{ alert.created_at|date:"M d, Y H:i" }}</td>
+        <p class="sidebar-title">Account</p>
 
-                        <td>
-                            <form method="POST"
-                                action="{% url 'update_alert_status' alert.id %}">
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">Log Out</button>
+        </form>
+    </aside>
 
-                                {% csrf_token %}
+    <section class="main-content">
+        <h1>SOS Alert Monitoring</h1>
+        <p>View student emergency alerts and manage their response status.</p>
 
-                                <select name="status" required>
-                                    {% for value, label in alert.Status.choices %}
-                                        <option value="{{ value }}"
-                                            {% if alert.status == value %}selected{% endif %}>
-                                            {{ label }}
-                                        </option>
-                                    {% endfor %}
-                                </select>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
 
-                                <button type="submit">
-                                    Update
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <p>No SOS alerts have been submitted yet.</p>
-    {% endif %}
+        <div class="card">
+            <h2>Emergency Alert Records</h2>
+            <p>Review submitted alerts and update their current status.</p>
 
-    <p>
-        <a href="{% url 'account_home' %}">Back to Dashboard</a>
-    </p>
+            {% if alerts %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Description</th>
+                                <th>Location</th>
+                                <th>Date Submitted</th>
+                                <th>Status</th>
+                                <th>Update Status</th>
+                            </tr>
+                        </thead>
 
-</body>
-</html>
+                        <tbody>
+                            {% for alert in alerts %}
+                                <tr>
+                                    <td>{{ alert.created_by.username }}</td>
+                                    <td>{{ alert.description }}</td>
+                                    <td>{{ alert.location|default:"Not provided" }}</td>
+                                    <td>{{ alert.created_at|date:"M d, Y H:i" }}</td>
+
+                                    <td>
+                                        <span class="status-badge status-{{ alert.status|lower }}">
+                                            {{ alert.get_status_display }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <form method="POST" action="{% url 'update_alert_status' alert.id %}">
+                                            {% csrf_token %}
+
+                                            <select name="status" required>
+                                                {% for value, label in alert.Status.choices %}
+                                                    <option value="{{ value }}"
+                                                        {% if alert.status == value %}selected{% endif %}>
+                                                        {{ label }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+
+                                            <button type="submit" class="button-primary">
+                                                Update
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>No SOS alerts yet</h3>
+                    <p>Submitted student emergency alerts will appear here.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <a href="{% url 'account_home' %}" class="button-outline">
+            Back to Dashboard
+        </a>
+    </section>
+
+</div>
+{% endblock %}

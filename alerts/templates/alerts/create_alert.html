@@ -1,36 +1,64 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Create SOS Alert | AlisTo</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <h1>Create SOS Alert</h1>
+{% block title %}Create SOS Alert | AlisTo{% endblock %}
 
-    <p>Submit an alert to notify the system about your emergency.</p>
+{% block content %}
 
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
+<div class="dashboard-layout">
 
-    <form method="POST">
-        {% csrf_token %}
+    <aside class="sidebar">
+        <p class="sidebar-title">Workspace</p>
 
-        {{ form.as_p }}
+        <a href="{% url 'account_home' %}">Home</a>
+        <a href="{% url 'profile' %}">My Profile</a>
+        <a href="{% url 'create_alert' %}" class="active">Create SOS Alert</a>
+        <a href="{% url 'my_alerts' %}">My SOS Alerts</a>
 
-        <button type="submit">Submit SOS Alert</button>
-    </form>
+        <p class="sidebar-title">Account</p>
 
-    <p>
-        <a href="{% url 'my_alerts' %}">View My Alerts</a>
-    </p>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">Log Out</button>
+        </form>
+    </aside>
 
-    <p>
-        <a href="{% url 'account_home' %}">Back to Dashboard</a>
-    </p>
+    <section class="main-content">
 
-</body>
-</html>
+        <h1>Create SOS Alert</h1>
+        <p>Submit an emergency alert for administrator monitoring.</p>
+
+        <div class="card">
+            <h2>Emergency Information</h2>
+
+            <p>
+                Provide accurate details about your situation so
+                administrators can review your alert.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit">Submit SOS Alert</button>
+            </form>
+        </div>
+
+        <p>
+            <a href="{% url 'my_alerts' %}">View My Previous Alerts</a>
+        </p>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,54 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Student Details | AlisTo{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <p class="sidebar-title">Administration</p>
+        <a href="{% url 'account_home' %}">Dashboard</a>
+        <a href="{% url 'admin_alerts' %}">SOS Alert Monitoring</a>
+        <a href="{% url 'student_list' %}" class="active">Student Records</a>
+
+        <p class="sidebar-title">Account</p>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">Log Out</button>
+        </form>
+    </aside>
+
+    <section class="main-content">
+
+        <h1>Student Details</h1>
+        <p>View the student's registered profile information.</p>
+
+        <div class="card">
+            <h2>Account Information</h2>
+
+            <p><strong>Username:</strong> {{ student.user.username }}</p>
+            <p><strong>First Name:</strong> {{ student.user.first_name|default:"Not provided" }}</p>
+            <p><strong>Last Name:</strong> {{ student.user.last_name|default:"Not provided" }}</p>
+            <p><strong>Email:</strong> {{ student.user.email|default:"Not provided" }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Student Profile</h2>
+
+            <p><strong>Student Number:</strong> {{ student.student_number|default:"Not provided" }}</p>
+            <p><strong>Phone Number:</strong> {{ student.phone_number|default:"Not provided" }}</p>
+            <p><strong>Course:</strong> {{ student.course|default:"Not provided" }}</p>
+            <p><strong>Year Level:</strong> {{ student.year_level|default:"Not provided" }}</p>
+            <p><strong>Address:</strong> {{ student.address|default:"Not provided" }}</p>
+        </div>
+
+        <div class="button-group">
+            <a href="{% url 'student_update' student.id %}" class="button">Edit Record</a>
+            <a href="{% url 'student_delete' student.id %}" class="button-danger">Delete Profile</a>
+            <a href="{% url 'student_list' %}" class="button-outline">Back to Records</a>
+        </div>
+
+    </section>
+</div>
+{% endblock %}

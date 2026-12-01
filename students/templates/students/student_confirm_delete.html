@@ -1,0 +1,51 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Delete Student Profile | AlisTo{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <p class="sidebar-title">Administration</p>
+        <a href="{% url 'account_home' %}">Dashboard</a>
+        <a href="{% url 'admin_alerts' %}">SOS Alert Monitoring</a>
+        <a href="{% url 'student_list' %}" class="active">Student Records</a>
+
+        <p class="sidebar-title">Account</p>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">Log Out</button>
+        </form>
+    </aside>
+
+    <section class="main-content">
+
+        <h1>Delete Student Profile</h1>
+
+        <div class="card form-card">
+            <h2>Are you sure?</h2>
+
+            <p>
+                You are about to delete the student profile for
+                <strong>{{ student.user.username }}</strong>.
+            </p>
+
+            <p>
+                This action will remove the student's profile information.
+                It will not delete their login account.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="button-group">
+                    <button type="submit" class="button-danger">Confirm Delete</button>
+                    <a href="{% url 'student_detail' student.id %}" class="button-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </section>
+</div>
+{% endblock %}

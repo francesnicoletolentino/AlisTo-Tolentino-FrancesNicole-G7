@@ -1,0 +1,51 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Delete Contact | AlisTo{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <p class="sidebar-title">Student Menu</p>
+        <a href="{% url 'account_home' %}">Dashboard</a>
+        <a href="{% url 'student_dashboard' %}">Student Dashboard</a>
+        <a href="{% url 'contact_list' %}" class="active">Emergency Contacts</a>
+        <a href="{% url 'my_alerts' %}">My SOS Alerts</a>
+
+        <p class="sidebar-title">Account</p>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">Log Out</button>
+        </form>
+    </aside>
+
+    <section class="main-content">
+
+        <h1>Delete Emergency Contact</h1>
+
+        <div class="card">
+            <h2>Confirm Deletion</h2>
+
+            <p>
+                Are you sure you want to delete
+                <strong>{{ contact.contact_name }}</strong>
+                from your emergency contacts?
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <button type="submit" class="button-danger">
+                    Yes, Delete Contact
+                </button>
+
+                <a href="{% url 'contact_list' %}" class="button-outline">
+                    Cancel
+                </a>
+            </form>
+        </div>
+
+    </section>
+</div>
+{% endblock %}

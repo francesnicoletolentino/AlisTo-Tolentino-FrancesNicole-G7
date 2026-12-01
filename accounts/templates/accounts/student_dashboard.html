@@ -1,47 +1,73 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Student Dashboard | AlisTo</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <h1>Student Dashboard</h1>
+{% block title %}Student Dashboard | AlisTo{% endblock %}
 
-    <p>Welcome, {{ request.user.username }}!</p>
-    <p>You are logged in as a Student.</p>
+{% block content %}
 
-    <h3>AlisTo Student Features</h3>
+<div class="dashboard-layout">
 
-    <ul>
-        <li>
-            <a href="{% url 'profile' %}">
-                Manage Student Profile
+    <aside class="sidebar">
+        <p class="sidebar-title">Workspace</p>
+
+        <a href="{% url 'account_home' %}" class="active">Home</a>
+        <a href="{% url 'profile' %}">My Profile</a>
+        <a href="{% url 'contact_list' %}">Emergency Contacts</a>
+        <a href="{% url 'create_alert' %}">Create SOS Alert</a>
+        <a href="{% url 'my_alerts' %}">My SOS Alerts</a>
+
+        <p class="sidebar-title">Account</p>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">
+                Log Out
+            </button>
+        </form>
+    </aside>
+
+    <section class="main-content">
+
+        <h1>Home</h1>
+        <p>Welcome back, {{ request.user.username }}!</p>
+
+        <div class="card">
+            <h3>Your Student Safety Portal</h3>
+            <p>
+                Manage your student information and access emergency
+                alert services through AlisTo.
+            </p>
+        </div>
+
+        <h2>Student Services</h2>
+        <p>Choose a service to continue.</p>
+
+        <div class="card-grid">
+
+            <a href="{% url 'profile' %}" class="feature-card">
+                <h3>My Profile</h3>
+                <p>View and update your student information.</p>
             </a>
-        </li>
 
-        <li>
-            Manage Emergency Contacts
-        </li>
-
-        <li>
-            <a href="{% url 'create_alert' %}">
-                Create SOS Alert
+            <a href="{% url 'contact_list' %}" class="feature-card">
+                <h3>Emergency Contacts</h3>
+                <p>Add, view, edit, and manage your emergency contacts.</p>
             </a>
-        </li>
 
-        <li>
-            <a href="{% url 'my_alerts' %}">
-                View My SOS Alerts
+            <a href="{% url 'create_alert' %}" class="feature-card">
+                <h3>Create SOS Alert</h3>
+                <p>Submit a new emergency alert to the system.</p>
             </a>
-        </li>
-    </ul>
 
-    <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Log Out</button>
-    </form>
+            <a href="{% url 'my_alerts' %}" class="feature-card">
+                <h3>My SOS Alerts</h3>
+                <p>View and manage your submitted alerts.</p>
+            </a>
 
-</body>
-</html>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

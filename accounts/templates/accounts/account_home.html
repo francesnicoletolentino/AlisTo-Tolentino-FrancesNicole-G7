@@ -1,19 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>AlisTo Account</title>
-</head>
-<body>
 
-    <h1>Welcome to AlisTo!</h1>
+{% extends 'base.html' %}
 
-    <p>You are logged in as {{ request.user.username }}.</p>
+{% block title %}Account Home | AlisTo{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <section class="page-heading">
+        <h1>Welcome to AlisTo!</h1>
+        <p>You are logged in as {{ request.user.username }}.</p>
+    </section>
+
+    <div class="card">
+        <h2>Your Account</h2>
+        <p>
+            You are accessing the AlisTo Student Safety Alert and
+            Emergency Contact Management System.
+        </p>
+
+        <p>
+            <strong>Account Role:</strong>
+            {{ request.user.get_role_display }}
+        </p>
+    </div>
+
+    <h2>Quick Access</h2>
+
+    <div class="card-grid">
+        {% if request.user.role == 'ADMIN' %}
+            <a href="{% url 'admin_alerts' %}" class="feature-card">
+                <h3>SOS Alert Monitoring</h3>
+                <p>View student emergency alerts and manage their statuses.</p>
+            </a>
+        {% else %}
+            <a href="{% url 'create_alert' %}" class="feature-card">
+                <h3>Create SOS Alert</h3>
+                <p>Submit an emergency alert when you need assistance.</p>
+            </a>
+
+            <a href="{% url 'my_alerts' %}" class="feature-card">
+                <h3>My SOS Alerts</h3>
+                <p>View your submitted alerts and their current statuses.</p>
+            </a>
+        {% endif %}
+    </div>
 
     <form method="POST" action="{% url 'logout' %}">
         {% csrf_token %}
-        <button type="submit">Log Out</button>
+        <button type="submit" class="button-outline">Log Out</button>
     </form>
 
-</body>
-</html>
+</div>
+{% endblock %}

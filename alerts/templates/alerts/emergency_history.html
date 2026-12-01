@@ -1,0 +1,94 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Emergency History | AlisTo{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <p class="sidebar-title">Administration</p>
+        <a href="{% url 'account_home' %}">Dashboard</a>
+        <a href="{% url 'admin_alerts' %}">SOS Alert Monitoring</a>
+        <a href="{% url 'student_list' %}">Student Records</a>
+        <a href="{% url 'system_reports' %}">System Reports</a>
+        <a href="{% url 'emergency_history' %}" class="active">Emergency History</a>
+
+        <p class="sidebar-title">Account</p>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">Log Out</button>
+        </form>
+    </aside>
+
+    <section class="main-content">
+        <h1>Emergency History</h1>
+        <p>Search and review previously submitted SOS alerts.</p>
+
+        <div class="card">
+            <form method="GET" class="history-filter">
+                <input
+                    type="text"
+                    name="q"
+                    placeholder="Search student, description, or location"
+                    value="{{ search_query }}"
+                >
+
+                <select name="status">
+                    <option value="">All Statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}"
+                            {% if selected_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="button-primary">Apply Filters</button>
+                <a href="{% url 'emergency_history' %}" class="button-outline">Clear</a>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Emergency Records</h2>
+
+            {% if alerts %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Description</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Date Submitted</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for alert in alerts %}
+                                <tr>
+                                    <td>{{ alert.created_by.username }}</td>
+                                    <td>{{ alert.description }}</td>
+                                    <td>
+                                        {% if alert.location %}
+                                            {{ alert.location }}
+                                        {% else %}
+                                            Not provided
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ alert.get_status_display }}</td>
+                                    <td>{{ alert.created_at|date:"M d, Y h:i A" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No matching emergency records found.</p>
+            {% endif %}
+        </div>
+
+    </section>
+</div>
+{% endblock %}
