@@ -11,6 +11,7 @@ from django.views.decorators.http import require_POST
 from .models import SOSAlert
 from contacts.models import EmergencyContact
 from students.models import StudentProfile
+from .forms import SOSAlertForm
 
 
 def is_admin(user):
@@ -35,40 +36,30 @@ def admin_required(view_func):
 
 @login_required
 def create_alert(request):
-    if request.method == 'POST':
-        description = request.POST.get('description', '').strip()
-        location = request.POST.get('location', '').strip()
-        emergency_contact_id = request.POST.get('emergency_contact')
-
-        if not description:
-            messages.error(request, 'Please provide an alert description.')
-            return redirect('create_alert')
-
-        emergency_contact = None
-
-        if emergency_contact_id:
-            emergency_contact = get_object_or_404(
-                EmergencyContact,
-                id=emergency_contact_id,
-                student__user=request.user
-            )
-
-        SOSAlert.objects.create(
-            created_by=request.user,
-            description=description,
-            location=location,
-            emergency_contact=emergency_contact
-        )
-
-        messages.success(request, 'Your SOS alert has been submitted.')
-        return redirect('my_alerts')
-
-    emergency_contacts = EmergencyContact.objects.filter(
-        student__user=request.user
+    student_profile = get_object_or_404(
+        StudentProfile,
+        user=request.user
     )
 
+    form = SOSAlertForm(
+        request.POST or None,
+        student_profile=student_profile
+    )
+
+    if request.method == 'POST':
+        if form.is_valid():
+            alert = form.save(commit=False)
+            alert.created_by = request.user
+            alert.save()
+
+            messages.success(
+                request,
+                'Your SOS alert has been submitted.'
+            )
+            return redirect('my_alerts')
+
     return render(request, 'alerts/create_alert.html', {
-        'emergency_contacts': emergency_contacts
+        'form': form
     })
 
 
