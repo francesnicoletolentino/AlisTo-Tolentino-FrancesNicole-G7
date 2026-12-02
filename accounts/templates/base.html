@@ -1,0 +1,41 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}AlisTo{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'accounts/style.css' %}">
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="{% if request.user.is_authenticated %}{% url 'account_home' %}{% else %}{% url 'login' %}{% endif %}" class="brand">
+            AlisTo
+        </a>
+
+        {% if request.user.is_authenticated %}
+            <div class="topbar-info">
+                Student Safety Portal / {{ request.user.username }}
+            </div>
+        {% else %}
+            <div class="topbar-info">
+                Student Safety Portal
+            </div>
+        {% endif %}
+    </header>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="footer">
+        AlisTo | Student Safety Alert and Emergency Contact Management System
+    </footer>
+
+</body>
+</html>

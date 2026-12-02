@@ -1,0 +1,65 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} | AlisTo{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <p class="sidebar-title">Student Menu</p>
+        <a href="{% url 'account_home' %}">Dashboard</a>
+        <a href="{% url 'student_dashboard' %}">Student Dashboard</a>
+        <a href="{% url 'contact_list' %}" class="active">Emergency Contacts</a>
+        <a href="{% url 'my_alerts' %}">My SOS Alerts</a>
+
+        <p class="sidebar-title">Account</p>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">Log Out</button>
+        </form>
+    </aside>
+
+    <section class="main-content">
+
+        <h1>{{ page_title }}</h1>
+        <p>Enter the information of the person you want to add.</p>
+
+        <div class="card form-card">
+            <form method="POST">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="form-group">
+                        {{ field.label_tag }}
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                {% if form.non_field_errors %}
+                    {% for error in form.non_field_errors %}
+                        <p class="field-error">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+
+                <button type="submit" class="button-primary">
+                    {{ button_text }}
+                </button>
+
+                <a href="{% url 'contact_list' %}" class="button-outline">
+                    Cancel
+                </a>
+            </form>
+        </div>
+
+    </section>
+</div>
+{% endblock %}

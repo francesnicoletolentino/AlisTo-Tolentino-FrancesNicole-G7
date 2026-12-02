@@ -1,37 +1,61 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Profile | AlisTo</title>
-</head>
-<body>
 
-    <h1>My Profile</h1>
+{% extends 'base.html' %}
 
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
+{% block title %}My Profile | AlisTo{% endblock %}
 
-    <form method="POST">
-        {% csrf_token %}
+{% block content %}
 
-        <h2>Account Information</h2>
-        {{ user_form.as_p }}
+<div class="dashboard-layout">
 
-        {% if student_form %}
-            <h2>Student Information</h2>
-            {{ student_form.as_p }}
+    <aside class="sidebar">
+        <p class="sidebar-title">Workspace</p>
+
+        <a href="{% url 'account_home' %}">Home</a>
+        <a href="{% url 'profile' %}" class="active">My Profile</a>
+        <a href="{% url 'create_alert' %}">Create SOS Alert</a>
+        <a href="{% url 'my_alerts' %}">My SOS Alerts</a>
+
+        <p class="sidebar-title">Account</p>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">Log Out</button>
+        </form>
+    </aside>
+
+    <section class="main-content">
+
+        <h1>My Profile</h1>
+        <p>View and update your account and student information.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
         {% endif %}
 
-        <button type="submit">Save Changes</button>
-    </form>
+        <div class="card">
+            <h2>Account Information</h2>
+            <p>Update your personal account details below.</p>
 
-    <p>
-        <a href="{% url 'account_home' %}">Back to Dashboard</a>
-    </p>
+            <form method="POST">
+                {% csrf_token %}
 
-</body>
-</html>
+                {{ user_form.as_p }}
+
+                {% if student_form %}
+                    <h2>Student Information</h2>
+                    {{ student_form.as_p }}
+                {% endif %}
+
+                <button type="submit">Save Changes</button>
+            </form>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

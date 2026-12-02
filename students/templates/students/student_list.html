@@ -1,0 +1,103 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Student Records | AlisTo{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <p class="sidebar-title">Administration</p>
+        <a href="{% url 'account_home' %}">Dashboard</a>
+        <a href="{% url 'admin_alerts' %}">SOS Alert Monitoring</a>
+        <a href="{% url 'student_list' %}" class="active">Student Records</a>
+
+        <p class="sidebar-title">Account</p>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">Log Out</button>
+        </form>
+    </aside>
+
+    <section class="main-content">
+
+        <div class="section-heading">
+            <div>
+                <h1>Student Records</h1>
+                <p>View and manage registered student profiles.</p>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card">
+            <form method="GET" class="search-form">
+                <input
+                    type="text"
+                    name="q"
+                    placeholder="Search name, username, student number, or course"
+                    value="{{ search_query }}"
+                >
+                <button type="submit">Search</button>
+
+                {% if search_query %}
+                    <a href="{% url 'student_list' %}" class="button-outline">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Registered Students</h2>
+            <p>{{ students|length }} student record(s) found.</p>
+
+            {% if students %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Student Number</th>
+                                <th>Course</th>
+                                <th>Year Level</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for student in students %}
+                                <tr>
+                                    <td>
+                                        {% if student.user.get_full_name %}
+                                            {{ student.user.get_full_name }}
+                                        {% else %}
+                                            {{ student.user.username }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ student.student_number|default:"Not provided" }}</td>
+                                    <td>{{ student.course|default:"Not provided" }}</td>
+                                    <td>{{ student.year_level|default:"Not provided" }}</td>
+                                    <td>
+                                        <a href="{% url 'student_detail' student.id %}">View</a>
+                                        |
+                                        <a href="{% url 'student_update' student.id %}">Edit</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>No student records found</h3>
+                    <p>There are no student profiles matching your search.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </section>
+</div>
+{% endblock %}

@@ -1,69 +1,113 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>My SOS Alerts | AlisTo</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <h1>My SOS Alerts</h1>
+{% block title %}My SOS Alerts | AlisTo{% endblock %}
 
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
+{% block content %}
 
-    <p>
-        <a href="{% url 'create_alert' %}">Create New SOS Alert</a>
-    </p>
+<div class="dashboard-layout">
 
-    {% if alerts %}
-        <table border="1" cellpadding="8">
-            <thead>
-                <tr>
-                    <th>Alert ID</th>
-                    <th>Description</th>
-                    <th>Location</th>
-                    <th>Status</th>
-                    <th>Date Created</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
+    <aside class="sidebar">
+        <p class="sidebar-title">Workspace</p>
 
-            <tbody>
-                {% for alert in alerts %}
-                    <tr>
-                        <td>{{ alert.id }}</td>
-                        <td>{{ alert.description }}</td>
-                        <td>{{ alert.location|default:"Not provided" }}</td>
-                        <td>{{ alert.get_status_display }}</td>
-                        <td>{{ alert.created_at|date:"M d, Y H:i" }}</td>
+        <a href="{% url 'account_home' %}">Home</a>
+        <a href="{% url 'profile' %}">My Profile</a>
+        <a href="{% url 'create_alert' %}">Create SOS Alert</a>
+        <a href="{% url 'my_alerts' %}" class="active">My SOS Alerts</a>
 
-                        <td>
-                            {% if alert.status == 'PENDING' %}
-                                <form method="POST"
-                                    action="{% url 'cancel_alert' alert.id %}">
-                                    {% csrf_token %}
-                                    <button type="submit">
-                                        Cancel Alert
-                                    </button>
-                                </form>
-                            {% else %}
-                                No action available
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <p>You have not submitted any SOS alerts yet.</p>
-    {% endif %}
+        <p class="sidebar-title">Account</p>
 
-    <p>
-        <a href="{% url 'account_home' %}">Back to Dashboard</a>
-    </p>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">Log Out</button>
+        </form>
+    </aside>
 
-</body>
-</html>
+    <section class="main-content">
+
+        <h1>My SOS Alerts</h1>
+        <p>View the emergency alerts you have submitted.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap;">
+                <div>
+                    <h2>Alert History</h2>
+                    <p>Review your submitted SOS alert records.</p>
+                </div>
+
+                <a href="{% url 'create_alert' %}" class="button">
+                    + Create New Alert
+                </a>
+            </div>
+        </div>
+
+        {% if alerts %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Alert ID</th>
+                            <th>Description</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Date Created</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for alert in alerts %}
+                            <tr>
+                                <td>#{{ alert.id }}</td>
+                                <td>{{ alert.description }}</td>
+                                <td>{{ alert.location|default:"Not provided" }}</td>
+
+                                <td>
+                                    <span class="status status-{{ alert.status|lower }}">
+                                        {{ alert.get_status_display }}
+                                    </span>
+                                </td>
+
+                                <td>{{ alert.created_at|date:"M d, Y H:i" }}</td>
+
+                                <td>
+                                    {% if alert.status == 'PENDING' %}
+                                        <form method="POST"
+                                            action="{% url 'cancel_alert' alert.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="button-outline">
+                                                Cancel
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span>No action available</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="card">
+                <h3>No SOS Alerts Yet</h3>
+                <p>You haven't submitted any emergency alerts.</p>
+                <a href="{% url 'create_alert' %}" class="button">
+                    Create Your First Alert
+                </a>
+            </div>
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,43 +1,68 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Administrator Dashboard | AlisTo</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <h1>Administrator Dashboard</h1>
+{% block title %}Administrator Dashboard | AlisTo{% endblock %}
 
-    <p>Welcome, {{ request.user.username }}!</p>
-    <p>You are logged in as an Administrator.</p>
+{% block content %}
 
-    <h3>AlisTo Administration</h3>
+<div class="dashboard-layout">
 
-    <ul>
-        <li>
-            <a href="{% url 'admin_alerts' %}">
-                Monitor and Manage Student SOS Alerts
+    <aside class="sidebar">
+        <p class="sidebar-title">Administration</p>
+
+        <a href="{% url 'account_home' %}" class="active">Dashboard</a>
+        <a href="{% url 'admin_alerts' %}">SOS Alert Monitoring</a>
+
+        <p class="sidebar-title">Account</p>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">Log Out</button>
+        </form>
+    </aside>
+
+    <section class="main-content">
+
+        <h1>Administrator Dashboard</h1>
+        <p>Welcome, {{ request.user.username }}!</p>
+
+        <div class="card">
+            <h2>System Administration</h2>
+            <p>
+                Monitor student SOS alerts and manage emergency
+                response statuses through the AlisTo system.
+            </p>
+        </div>
+
+        <h2>Administration Services</h2>
+        <p>Select a service to continue.</p>
+
+        <div class="card-grid">
+
+            <a href="{% url 'admin_alerts' %}" class="feature-card">
+                <h3>SOS Alert Monitoring</h3>
+                <p>View student emergency alerts and update their statuses.</p>
             </a>
-        </li>
 
-        <li>
-            Manage Student Records
-        </li>
+            <a href="{% url 'student_list' %}" class="feature-card">
+                <h3>Student Records</h3>
+                <p>View, search, edit, and manage registered student profiles.</p>
+            </a>
 
-        <li>
-            Review Emergency Alert History
-        </li>
+            <a href="{% url 'emergency_history' %}" class="feature-card">
+                <h3>Emergency History</h3>
+                <p>Search and review previous SOS alerts and their response statuses.</p>
+            </a>
 
-        <li>
-            Generate System Reports
-        </li>
-    </ul>
+            <a href="{% url 'system_reports' %}" class="feature-card">
+                <h3>System Reports</h3>
+                <p>View student totals, emergency contacts, SOS alert statistics, and recent emergency records.</p>
+            </a>
 
-    <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Log Out</button>
-    </form>
+        </div>
 
-</body>
-</html>
+    </section>
+
+</div>
+
+{% endblock %}

@@ -10,7 +10,6 @@ class StudentProfile(models.Model):
         SECOND = '2nd Year', '2nd Year'
         THIRD = '3rd Year', '3rd Year'
         FOURTH = '4th Year', '4th Year'
-        FIFTH = '5th Year', '5th Year'
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,

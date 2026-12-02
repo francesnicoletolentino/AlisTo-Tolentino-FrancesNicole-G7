@@ -1,0 +1,122 @@
+
+{% extends 'base.html' %}
+
+{% block title %}System Reports | AlisTo{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <p class="sidebar-title">Administration</p>
+
+        <a href="{% url 'account_home' %}">Dashboard</a>
+        <a href="{% url 'admin_alerts' %}">SOS Alert Monitoring</a>
+        <a href="{% url 'student_list' %}">Student Records</a>
+        <a href="{% url 'system_reports' %}" class="active">System Reports</a>
+
+        <p class="sidebar-title">Account</p>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-outline">Log Out</button>
+        </form>
+    </aside>
+
+    <section class="main-content">
+
+        <h1>System Reports</h1>
+        <p>View a summary of student records, emergency contacts, and SOS alerts.</p>
+
+        <div class="card-grid">
+
+            <div class="stat-card">
+                <p>Total Students</p>
+                <h2>{{ total_students }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Emergency Contacts</p>
+                <h2>{{ total_contacts }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total SOS Alerts</p>
+                <h2>{{ total_alerts }}</h2>
+            </div>
+
+        </div>
+
+        <div class="card">
+            <h2>SOS Alert Status Summary</h2>
+
+            <div class="report-status-list">
+                <div>
+                    <span>Pending</span>
+                    <strong>{{ status_counts.PENDING }}</strong>
+                </div>
+
+                <div>
+                    <span>Acknowledged</span>
+                    <strong>{{ status_counts.ACKNOWLEDGED }}</strong>
+                </div>
+
+                <div>
+                    <span>Responding</span>
+                    <strong>{{ status_counts.RESPONDING }}</strong>
+                </div>
+
+                <div>
+                    <span>Resolved</span>
+                    <strong>{{ status_counts.RESOLVED }}</strong>
+                </div>
+
+                <div>
+                    <span>Cancelled</span>
+                    <strong>{{ status_counts.CANCELLED }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Recent SOS Alerts</h2>
+
+            {% if recent_alerts %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Description</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Date Submitted</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for alert in recent_alerts %}
+                                <tr>
+                                    <td>{{ alert.created_by.username }}</td>
+                                    <td>{{ alert.description }}</td>
+                                    <td>
+                                        {% if alert.location %}
+                                            {{ alert.location }}
+                                        {% else %}
+                                            Not provided
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ alert.get_status_display }}</td>
+                                    <td>{{ alert.created_at|date:"M d, Y h:i A" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No SOS alerts have been submitted yet.</p>
+            {% endif %}
+        </div>
+
+    </section>
+</div>
+{% endblock %}
