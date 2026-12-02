@@ -2,7 +2,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.views.decorators.http import require_POST
+from django.db import transaction
 
 from students.models import StudentProfile
 from .models import EmergencyContact
@@ -39,12 +39,13 @@ def contact_create(request):
             contact = form.save(commit=False)
             contact.student = student
 
-            if contact.is_primary:
-                EmergencyContact.objects.filter(
-                    student=student
-                ).update(is_primary=False)
+            with transaction.atomic():
+                if contact.is_primary:
+                    EmergencyContact.objects.filter(
+                        student=student
+                    ).update(is_primary=False)
 
-            contact.save()
+                contact.save()
 
             messages.success(
                 request,
@@ -52,6 +53,11 @@ def contact_create(request):
             )
 
             return redirect('contact_list')
+
+        messages.error(
+            request,
+            'Please correct the errors in the form.'
+        )
 
     else:
         form = EmergencyContactForm()
@@ -85,12 +91,15 @@ def contact_update(request, contact_id):
         if form.is_valid():
             updated_contact = form.save(commit=False)
 
-            if updated_contact.is_primary:
-                EmergencyContact.objects.filter(
-                    student=student
-                ).exclude(id=contact.id).update(is_primary=False)
+            with transaction.atomic():
+                if updated_contact.is_primary:
+                    EmergencyContact.objects.filter(
+                        student=student
+                    ).exclude(
+                        id=contact.id
+                    ).update(is_primary=False)
 
-            updated_contact.save()
+                updated_contact.save()
 
             messages.success(
                 request,
@@ -98,6 +107,11 @@ def contact_update(request, contact_id):
             )
 
             return redirect('contact_list')
+
+        messages.error(
+            request,
+            'Please correct the errors in the form.'
+        )
 
     else:
         form = EmergencyContactForm(instance=contact)
