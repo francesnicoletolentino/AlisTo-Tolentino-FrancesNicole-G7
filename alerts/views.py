@@ -1,4 +1,3 @@
-
 from functools import wraps
 
 from django.shortcuts import render, redirect, get_object_or_404
@@ -36,8 +35,12 @@ def admin_required(view_func):
 
 @login_required
 def create_alert(request):
-    student_profile = get_object_or_404(
-        StudentProfile,
+    if request.user.role != 'STUDENT':
+        return HttpResponseForbidden(
+            "You are not authorized to create student SOS alerts."
+        )
+
+    student_profile, created = StudentProfile.objects.get_or_create(
         user=request.user
     )
 
@@ -56,7 +59,13 @@ def create_alert(request):
                 request,
                 'Your SOS alert has been submitted.'
             )
+
             return redirect('my_alerts')
+
+        messages.error(
+            request,
+            'Please correct the errors in the form.'
+        )
 
     return render(request, 'alerts/create_alert.html', {
         'form': form
@@ -65,6 +74,11 @@ def create_alert(request):
 
 @login_required
 def my_alerts(request):
+    if request.user.role != 'STUDENT':
+        return HttpResponseForbidden(
+            "You are not authorized to access student SOS alerts."
+        )
+
     alerts = SOSAlert.objects.filter(
         created_by=request.user
     ).select_related(
@@ -92,6 +106,7 @@ def admin_alerts(request):
 @require_POST
 def update_alert_status(request, alert_id):
     alert = get_object_or_404(SOSAlert, id=alert_id)
+
     new_status = request.POST.get('status')
 
     valid_statuses = [
@@ -107,7 +122,10 @@ def update_alert_status(request, alert_id):
             'SOS alert status updated successfully.'
         )
     else:
-        messages.error(request, 'Invalid alert status.')
+        messages.error(
+            request,
+            'Invalid alert status.'
+        )
 
     return redirect('admin_alerts')
 
@@ -115,6 +133,11 @@ def update_alert_status(request, alert_id):
 @login_required
 @require_POST
 def cancel_alert(request, alert_id):
+    if request.user.role != 'STUDENT':
+        return HttpResponseForbidden(
+            "You are not authorized to cancel student SOS alerts."
+        )
+
     alert = get_object_or_404(
         SOSAlert,
         id=alert_id,

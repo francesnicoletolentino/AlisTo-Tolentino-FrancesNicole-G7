@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Server Error | AlisTo{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>500 - Server Error</h1>
+    <p>Something went wrong while processing your request.</p>
+    <p>Please try again later.</p>
+    <a href="{% url 'login' %}" class="button-primary">
+        Return to Login
+    </a>
+</div>
+{% endblock %}
